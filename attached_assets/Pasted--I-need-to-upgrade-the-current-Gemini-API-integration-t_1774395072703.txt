@@ -1,0 +1,86 @@
+"I need to upgrade the current Gemini API integration to an enterprise-grade, zero-error standard. The documents being processed are highly sensitive Moroccan legal documents (ID cards and handwritten land registry receipts). Accuracy is the absolute priority.
+
+CRITICAL BACKEND INSTRUCTIONS:
+
+Use the gemini-1.5-pro model (not flash) for maximum reasoning capabilities on handwriting.
+
+Ensure robust error handling (Try/Except blocks) when parsing the AI's response in Python.
+
+THE ULTIMATE GEMINI PROMPT:
+Update the prompt sent to the generate_content function to exactly this:
+
+'You are an expert Moroccan legal data extractor. Your task is to analyze an ID card and a handwritten land registry receipt with 100% accuracy.
+
+DO NOT guess or hallucinate. If a field is completely illegible, write "ILLISIBLE".
+
+Pay extreme attention to the handwritten blue ink on the receipt.
+
+EXTRACTION RULES:
+
+Extract the standard fields: NOM, NOM AR, PRENOM, PRENOM AR, NOM PERE, NOM PERE AR, NOM MERE, NOM MERE AR, TELEPHONE, ADRESSE, ADRESSE AR, DATE NAISSANCE.
+
+REAL_CIN (Hidden Field): Always extract the actual ID number printed on the ID card (e.g., F367315) and place it in a line starting with "REAL_CIN".
+
+NUMERO_PARCELLE (Hidden Field): Find the parcel numbers on the receipt (usually next to "القطعة" or standalone numbers like 266, 267). Place them in a line starting with "NUMERO_PARCELLE". Separate multiple parcels with a slash (e.g., 266/267).
+
+THE "ET CONSORT" BUSINESS LOGIC (APPLY STRICTLY):
+Read the handwritten Arabic receipt carefully.
+
+IF you see the phrase "و من معه" (and his consorts) AND there are multiple parcels:
+
+Append " et Consort" to the French PRENOM.
+
+Append " و من معه" to the Arabic PRENOM AR.
+
+Set the output "CIN" field to join the parcels: "CIN[Parcel1] .CIN[Parcel2]" (e.g., CIN266 .CIN267).
+
+ELSE (Individual property):
+
+Output the standard names.
+
+Set the output "CIN" field to the exact same value as the ID card.
+
+OUTPUT FORMAT:
+Return ONLY the following template, preserving exact line breaks and spacing:
+NOM                    [Value]
+NOM AR                 [Value]
+PRENOM                 [Value]
+PRENOM AR              [Value]
+NOM PERE               [Value]
+NOM PERE AR            [Value]
+NOM MERE               [Value]
+NOM MERE AR            [Value]
+NOM CONJOINT
+
+NOM CONJOINT AR
+
+CIN                    [Value based on the rules]
+
+TELEPHONE              [Value]
+
+ADRESSE                [Value]
+
+ADRESSE AR             [Value]
+
+DATE NAISSANCE         [Value]
+
+SITUATION FAMILIALE
+
+NATIONALITE            Marocaine
+REAL_CIN               [Actual ID Card Number]
+NUMERO_PARCELLE        [Parcel Numbers separated by /]'
+
+BACKEND PARSING LOGIC (CRITICAL):
+In your Python route, after receiving this text from Gemini:
+
+Extract the values of REAL_CIN and NUMERO_PARCELLE using regex or string splitting.
+
+Use REAL_CIN and NUMERO_PARCELLE to save the record in the SQLite database (archive.db).
+
+Use NUMERO_PARCELLE to name the generated PDF file (e.g., parcel_266_267.pdf) and save it to the archive folder.
+
+DELETE the REAL_CIN and NUMERO_PARCELLE lines completely from the text string.
+
+Send only the cleaned text to the frontend <textarea>.
+
+Please update the app.py code to reflect this bulletproof logic."
